@@ -170,5 +170,31 @@
     "logo": "/projects/saras.svg",
     "secondaryLink": "https://github.com/muhammadfarhan138223-cmyk/Sarascity",
     "secondaryCta": "View source code"
+  },
+  {
+    "slug": "free-ai-video-maker",
+    "title": "Free Ai Video Maker",
+    "category": "Video Editing",
+    "tagline": "Create stunning videos with AI, for free",
+    "description": "A free AI-powered video maker that allows users to edit and create videos easily",
+    "seoTitle": "Free AI Video Maker - Edit and Create Videos for Free",
+    "seoDescription": "Discover a free AI video maker tool that makes video editing and creation easy and accessible",
+    "keywords": [
+      "Free Video Editing with AI"
+    ],
+    "features": [
+      "Free AI Video Maker - Edit and Create Videos for Free"
+    ],
+    "link": "https:\\\\movihub.farhanbalouch.com",
+    "displayUrl": null,
+    "cta": "Visit Now",
+    "status": "live",
+    "icon": "film",
+    "template": "editorial",
+    "logo": "/media/studio/2e98cb6c18a7caf51418061f266001eb.webp",
+    "secondaryLink": null,
+    "secondaryCta": null,
+    "releaseDate": "2026-12-09",
+    "releaseLabel": "Added to portfolio"
   }
 ]
