@@ -1299,14 +1299,22 @@
     ]
   },
   {
-    "images": [],
+    "images": [
+      {
+        "src": "/media/studio/1489d681f118a3e8331545e0b88a2a51.webp",
+        "alt": "IMG 20261213 WA0097",
+        "caption": "",
+        "width": 1600,
+        "height": 900
+      }
+    ],
     "slug": "fear-and-action",
     "author": {
       "name": "Farhan Balouch",
       "url": "https://farhanbalouch.com/about"
     },
     "publishedAt": "2026-10-30T20:03:50.753Z",
-    "updatedAt": "2026-10-30T20:03:50.753Z",
+    "updatedAt": "2026-12-13T17:34:58.845Z",
     "translations": {
       "en": {
         "title": "A Window to Human Nature: Lessons on Fear, Action, and Society",
