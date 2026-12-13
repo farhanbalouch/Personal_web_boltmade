@@ -1,0 +1,22 @@
+{
+  "shortTitle": "Behind the Studio",
+  "secondaryTitle": "My New Admin Panel: Streamlining Content and Launching Movie Hub",
+  "urlSlug": "behind-the-studio",
+  "metadataOnly": true,
+  "id": "1f0fd5b6-e524-46f0-a8da-9ef54efbd209",
+  "kind": "blog",
+  "raw": "My New Admin Panel: Streamlining Content and Launching Movie Hub\n\nToday, October 28, 2026, marks an exciting day for me as two of my projects are reaching completion. One of them is the new admin panel for farhanbalouch.com, which I am actually using right now to write this very blog post. Previously, sharing any updates meant writing code for each post, which often made it difficult and led me to skip sharing many thoughts and developments. Now, with this admin panel, Inshallah, you can expect much more regular content from me.\n\nAnother significant achievement today is that I've leveraged ChatGPT Plus to reactivate my 'Movie Hub' project, which had been pending for a long time. It's now live and ready for you to visit at https://moviehub.farhanbalouch.com. Similarly, ChatGPT Plus greatly assisted me in building this very admin panel for my personal website. The procrastination I sometimes felt about sharing updates due to technical hurdles will, Inshallah, be a thing of the past. I aim to share something new every day, so stay tuned with Farhan Balouch – I hope you’ll always find something new to learn!",
+  "slug": "behind-the-studio",
+  "notify": true,
+  "createdAt": "2026-12-13T17:45:09.188Z",
+  "images": [
+    {
+      "src": "/media/studio/bf4598efb31f1bef0b6e4da6a6810193.webp",
+      "alt": "IMG 20261213 WA0099",
+      "caption": "",
+      "width": 1408,
+      "height": 768
+    }
+  ],
+  "draftRevision": null
+}
