@@ -1,0 +1,22 @@
+{
+  "shortTitle": "Testing What Matters",
+  "secondaryTitle": "Ensuring Website Reliability: My Approach to Testing Notifications and Email Alerts",
+  "urlSlug": "testing-what-matters",
+  "metadataOnly": true,
+  "id": "b29e60f9-03e8-4338-9f51-d13eca15413f",
+  "kind": "blog",
+  "raw": "Ensuring Website Reliability: My Approach to Testing Notifications and Email Alerts\n\nRight now, I'm deep into a crucial part of building any reliable online system: rigorously testing its notification and email alert features. This isn't a one-time check; in fact, this is my fourth dedicated session to confirm everything is working exactly as it should. For me, ensuring these basic communication channels are flawless is just as important as the core functionality of the website itself.\n\nIn the fast-paced world of online business and websites, a system is only as effective as its ability to communicate important updates. Whether it's a new lead arriving, a critical system error, or a user action requiring immediate attention, reliable alerts are the lifeline that keeps things running smoothly. My commitment is to build platforms that not only perform well but also keep everyone informed, and that starts with thorough, repetitive testing until I'm absolutely confident in their reliability.",
+  "slug": "testing-what-matters",
+  "notify": true,
+  "createdAt": "2026-12-13T17:50:10.557Z",
+  "images": [
+    {
+      "src": "/media/studio/376dc0a97a4baf1ca711244e4fff2d1d.webp",
+      "alt": "IMG 20261213 WA0100",
+      "caption": "",
+      "width": 1408,
+      "height": 768
+    }
+  ],
+  "draftRevision": null
+}
