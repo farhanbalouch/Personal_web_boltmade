@@ -1411,7 +1411,7 @@
       "url": "https://farhanbalouch.com/about"
     },
     "publishedAt": "2026-10-28T17:44:35.409Z",
-    "updatedAt": "2026-10-28T17:44:35.409Z",
+    "updatedAt": "2026-12-13T17:45:22.840Z",
     "translations": {
       "en": {
         "title": "My New Admin Panel: Streamlining Content and Launching Movie Hub",
@@ -1467,6 +1467,15 @@
     },
     "aliases": [
       "my-new-admin-panel-streamlining-content-and-launching-movie"
+    ],
+    "images": [
+      {
+        "src": "/media/studio/bf4598efb31f1bef0b6e4da6a6810193.webp",
+        "alt": "IMG 20261213 WA0099",
+        "caption": "",
+        "width": 1408,
+        "height": 768
+      }
     ]
   },
   {
