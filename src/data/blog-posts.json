@@ -1539,7 +1539,17 @@
     },
     "aliases": [
       "ensuring-website-reliability-my-approach-to-testing-notifica"
-    ]
+    ],
+    "images": [
+      {
+        "src": "/media/studio/376dc0a97a4baf1ca711244e4fff2d1d.webp",
+        "alt": "IMG 20261213 WA0100",
+        "caption": "",
+        "width": 1408,
+        "height": 768
+      }
+    ],
+    "updatedAt": "2026-12-13T17:50:19.764Z"
   },
   {
     "slug": "reliable-alerts",
