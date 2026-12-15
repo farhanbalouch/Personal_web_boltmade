@@ -1,10 +1,11 @@
 [
   {
     "id": "c8f6f0c0-1b28-4a36-8e22-15f0d9c72b11",
-    "status": "failed",
-    "title": "Acha yr aj na ma NY aik dost ki Kahani suni buhut mazy kii ha ab na imagine karna Kiya hwa tha name ",
-    "error": "Gemini request failed (401). Check API quota and GEMINI_API_KEY.",
-    "createdAt": "2026-12-15T15:35:20.789Z"
+    "status": "prepared",
+    "title": "A College Confession Page, an Unexpected Mystery, and a Lesson in Boundaries",
+    "message": "New blog: A College Confession Page, an Unexpected Mystery, and a Lesson in Boundaries",
+    "url": "https://farhanbalouch.com/blog/college-confession",
+    "createdAt": "2026-12-15T15:40:00.000Z"
   },
   {
     "status": "prepared",
