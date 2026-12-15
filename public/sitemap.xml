@@ -40,4 +40,9 @@
   <url><loc>https://farhanbalouch.com/story/part-14-the-boy-who-keeps-looking-forward</loc></url>
   <url><loc>https://farhanbalouch.com/story/part-15-abhi-kahani-baqi-hai</loc></url>
   <url><loc>https://farhanbalouch.com/story/part-16-my-ai-journey</loc></url>
+  <url>
+    <loc>https://farhanbalouch.com/blog/college-confession</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
 </urlset>
