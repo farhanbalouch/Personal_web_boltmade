@@ -1574,8 +1574,8 @@
           "web development best practices",
           "Farhan Balouch testing"
         ],
-        "shortTitle": "Reliable Alerts",
-        "secondaryTitle": "Ensuring Reliable Communication: My Third Test for Email and Push Notifications",
+        "shortTitle": "",
+        "secondaryTitle": "",
         "moral": "Test alerts in the situations your readers actually face."
       },
       "hi": {
@@ -1615,7 +1615,57 @@
     },
     "aliases": [
       "ensuring-reliable-communication-my-third-test-for-email-and"
-    ]
+    ],
+    "images": [
+      {
+        "src": "/media/studio/59ececde0c626dd77dba58e2a869273c.webp",
+        "alt": "Screenshot 20261215 195214",
+        "caption": "1st Post 😄",
+        "width": 738,
+        "height": 1600
+      },
+      {
+        "src": "/media/studio/5156fecefcfce925fc6d16fc097883c5.webp",
+        "alt": "Screenshot 20261215 195233",
+        "caption": "2nd Post Jisky baad Mahool Garam hwa 🔥",
+        "width": 738,
+        "height": 1600,
+        "inlineAfter": 1
+      },
+      {
+        "src": "/media/studio/dcfc132bd612b984654f6e58a50b2aec.webp",
+        "alt": "Screenshot 20261215 195143",
+        "caption": "Ye 1st Post ky Kuch Shuru Waly Comments",
+        "width": 738,
+        "height": 1600,
+        "inlineAfter": 2
+      },
+      {
+        "src": "/media/studio/86d145777994da8f014e1fc449f9f1c9.webp",
+        "alt": "Screenshot 20261215 195210",
+        "caption": "",
+        "width": 738,
+        "height": 1600,
+        "inlineAfter": 2
+      },
+      {
+        "src": "/media/studio/4271fec31148e9e2f792c8d6673ccc7e.webp",
+        "alt": "Screenshot 20261215 195244",
+        "caption": "3rd Post Naamon Waliiii .....",
+        "width": 738,
+        "height": 1600,
+        "inlineAfter": 4
+      },
+      {
+        "src": "/media/studio/67317a1085c8eb811251a6d2ccec3714.webp",
+        "alt": "Screenshot 20261215 195224",
+        "caption": "Yahan ye boys ki Ego heart kar rhi hn 🙄 taky unhy dobara gusa ay 😅",
+        "width": 738,
+        "height": 1600,
+        "inlineAfter": 5
+      }
+    ],
+    "updatedAt": "2026-12-15T15:05:17.166Z"
   },
   {
     "slug": "a-second-test",
