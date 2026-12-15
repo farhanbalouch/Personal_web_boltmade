@@ -1,5 +1,12 @@
 [
   {
+    "id": "c8f6f0c0-1b28-4a36-8e22-15f0d9c72b11",
+    "status": "failed",
+    "title": "Acha yr aj na ma NY aik dost ki Kahani suni buhut mazy kii ha ab na imagine karna Kiya hwa tha name ",
+    "error": "Gemini request failed (401). Check API quota and GEMINI_API_KEY.",
+    "createdAt": "2026-12-15T15:35:20.789Z"
+  },
+  {
     "status": "prepared",
     "id": "d6eb823d-f215-4247-95ab-886b2694095d",
     "title": "Ensuring Reliable Communication: My Third Test for Email and Push Notifications",
