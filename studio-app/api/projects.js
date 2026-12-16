@@ -8,6 +8,18 @@ const allowedStatus = new Set(['live', 'coming-soon', 'preview', 'placeholder'])
 const allowedIcon = new Set(['bot', 'book', 'store', 'shield', 'film']);
 const allowedTemplate = new Set(['aurora', 'glass', 'editorial', 'minimal']);
 
+const TRASH_PATH = 'studio-project-trash.json';
+async function readJson(token, path) {
+  const file = await github(token, `/repos/${REPO}/contents/${path}?ref=main`);
+  return { value: JSON.parse(Buffer.from(file.content, 'base64').toString('utf8')), sha: file.sha };
+}
+async function writeJson(token, path, value, sha, message) {
+  return github(token, `/repos/${REPO}/contents/${path}`, { method: 'PUT', body: JSON.stringify({
+    message, content: Buffer.from(JSON.stringify(value, null, 2) + '\\n').toString('base64'), branch: 'main', ...(sha ? { sha } : {}),
+  }) });
+}
+
+
 function tokenFrom(req) {
   const cookies = Object.fromEntries((req.headers.cookie || '').split(';').map(part => {
     const [name, ...value] = part.trim().split('=');
@@ -130,12 +142,34 @@ export default async function handler(req, res) {
     if (req.method === 'POST' && (req.headers.origin !== `https://${req.headers.host}` || !req.headers['content-type']?.startsWith('application/json'))) throw fail(403, 'Open project settings inside Creator Studio.');
     const token = tokenFrom(req);
     if (req.method === 'GET') {
-      const file = await github(token, `/repos/${REPO}/contents/${PATH}?ref=main`);
-      return res.status(200).json(JSON.parse(Buffer.from(file.content, 'base64').toString('utf8')));
+      const [projectsFile, trashFile] = await Promise.all([readJson(token, PATH), readJson(token, TRASH_PATH)]);
+      return res.status(200).json({ projects: projectsFile.value, trash: trashFile.value });
     }
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     if (JSON.stringify(body).length > 25000) throw fail(413, 'Project request is too large.');
     if (body.action === 'ai') return res.status(200).json(await askProjectAi(body));
+    if (body.action === 'move-to-trash' || body.action === 'restore-from-trash') {
+      const [projectsFile, trashFile] = await Promise.all([readJson(token, PATH), readJson(token, TRASH_PATH)]);
+      const projects = projectsFile.value, trash = trashFile.value;
+      if (!Array.isArray(projects) || !Array.isArray(trash)) throw fail(502, 'Project data has an unexpected format.');
+      if (body.action === 'move-to-trash') {
+        const index = projects.findIndex(item => item.slug === body.slug);
+        if (index < 0) throw fail(404, 'Project not found. Refresh the list.');
+        const [removed] = projects.splice(index, 1);
+        trash.unshift({ id: `${removed.slug}-${Date.now()}`, deletedAt: new Date().toISOString(), project: removed });
+        await writeJson(token, TRASH_PATH, trash, trashFile.sha, `Move portfolio project to trash: ${removed.title}`);
+        await writeJson(token, PATH, projects, projectsFile.sha, `Remove project from portfolio: ${removed.title}`);
+        return res.status(200).json({ ok: true, message: `${removed.title} moved to Trash. You can restore it anytime.` });
+      }
+      const itemIndex = trash.findIndex(item => item.id === body.id);
+      if (itemIndex < 0) throw fail(404, 'Trash item not found. Refresh Trash.');
+      const [item] = trash.splice(itemIndex, 1);
+      if (projects.some(project => project.slug === item.project.slug)) throw fail(409, 'A project with this address already exists. Rename or remove the current one first.');
+      projects.push(item.project);
+      await writeJson(token, PATH, projects, projectsFile.sha, `Restore portfolio project: ${item.project.title}`);
+      await writeJson(token, TRASH_PATH, trash, trashFile.sha, `Remove restored project from trash: ${item.project.title}`);
+      return res.status(200).json({ ok: true, message: `${item.project.title} restored to the website project list.` });
+    }
     if (body.action !== 'publish') throw fail(400, 'Unknown project action.');
     const project = validateProject(body.project);
     const filePath = `/repos/${REPO}/contents/${PATH}`;
