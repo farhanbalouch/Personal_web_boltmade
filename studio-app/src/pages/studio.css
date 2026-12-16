@@ -364,3 +364,8 @@
 @media (prefers-reduced-motion: reduce) {
   .studio-delete-blog, .studio-delete-blog::after, .studio-delete-blog svg { animation: none; transition: none; }
 }
+
+.studio-history-actions { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.studio-history-actions button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid #30394a; border-radius: 8px; background: #111a28; color: #e8b14b; }
+.studio-history-actions button:disabled { opacity: .35; cursor: not-allowed; }
+.studio-history-actions button:not(:disabled):hover { border-color: #e8b14b; background: #1b2637; }
