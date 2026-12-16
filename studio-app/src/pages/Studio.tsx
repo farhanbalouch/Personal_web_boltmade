@@ -100,7 +100,7 @@ export function Studio() {
     [tab, setTab] = useState(() => { const space = new URLSearchParams(window.location.search).get("space"); return space === "memories" || space === "projects" ? space : "write"; });
   const [draft, setDraft] = useState(emptyDraft);
   const history = useRef({ past: [] as string[], future: [] as string[] });
-  const [historyVersion, setHistoryVersion] = useState(0);
+  const [, setHistoryVersion] = useState(0);
   const resetHistory = () => { history.current = { past: [], future: [] }; setHistoryVersion(v => v + 1); };
   const changeRaw = (raw: string) => setDraft(current => {
     if (raw === current.raw) return current;
@@ -239,7 +239,7 @@ export function Studio() {
   }
   async function deleteBlog(post: BlogPost) {
     const confirmed = window.confirm(
-      `Permanently delete this published blog?\n\n"${post.translations.en.title}"\n\nPublic URL: https://farhanbalouch.com/blog/${post.slug}\n\nThe article and its old URL will be removed from the website. This cannot be undone.`,
+      `Move this published blog to Trash?\n\n"${post.translations.en.title}"\n\nPublic URL: https://farhanbalouch.com/blog/${post.slug}\n\nIt will disappear from the public website after deployment. You can restore it from the Trash section.`,
     );
     if (!confirmed) return;
     await action(async () => {
@@ -580,6 +580,10 @@ export function Studio() {
                   <span>
                     {draft.raw.trim().split(/\s+/).filter(Boolean).length} words
                   </span>
+                  <span className="studio-history-actions" aria-label="Text editing history">
+                    <button type="button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled={working || history.current.past.length === 0} onClick={undoText}><Undo2 size={16}/></button>
+                    <button type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled={working || history.current.future.length === 0} onClick={redoText}><Redo2 size={16}/></button>
+                  </span>
                 </div>
                 <label htmlFor="studio-kind">What are you sharing?</label>
                 <select
@@ -855,7 +859,7 @@ export function Studio() {
             disabled={working} loadDraft={loadDraft} open={openDraft} />}
           {tab === "trash" && <div className="studio-content-list">
             {(content?.trash ?? []).map(item => <article key={item.name}>
-              <div><span className="studio-tag">In Trash</span><h2>{item.name.replace(/\\.json$/, "").replace(/-[0-9]{13}$/, "")}</h2><small>Removed blog · recoverable</small></div>
+              <div><span className="studio-tag">In Trash</span><h2>{item.name.replace(/\.json$/, "").replace(/-[0-9]{13}$/, "")}</h2><small>Removed blog · recoverable</small></div>
               <button type="button" disabled={working} onClick={() => restoreBlog(item.name)}><ArchiveRestore size={16}/> Restore blog</button>
             </article>)}
             {!content?.trash?.length && <div className="studio-empty">Trash is empty. Deleted blogs that are moved here can be restored.</div>}
