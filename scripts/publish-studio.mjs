@@ -170,11 +170,15 @@ async function main() {
             ? "story"
             : "stories";
       const url = `${SITE}/${route}/${item.slug}`;
+      const projectItems = request.kind === 'project' ? await read('src/data/projects.json', []) : [];
+      const projectLogo = request.kind === 'project' ? projectItems.find((p) => p.slug === item.slug)?.logo : null;
+      const contentImage = projectLogo || item.images?.[0]?.src || null;
       const note = {
         id: request.id,
         title: translations.en.title,
         message: `${request.slug ? "Updated" : "New"} ${request.kind === "project" ? "project update" : request.kind}: ${translations.en.title}`,
         url,
+        image: typeof contentImage === 'string' && contentImage.startsWith('/') && !contentImage.startsWith('//') ? contentImage : '/favicon.svg',
       };
       if (request.notify) notifications.push(note);
       receipts.push(request.id);
