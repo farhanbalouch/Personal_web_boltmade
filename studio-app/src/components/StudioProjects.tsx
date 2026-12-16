@@ -38,7 +38,8 @@ async function squareWebp(data:string,mime:string) {
 const slugify = (value:string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);
 
 export function StudioProjects({imageAi=false}:{imageAi?:boolean}) {
-  const [projects,setProjects] = useState<Project[]>([]), [project,setProject] = useState<Project>(emptyProject());
+  const [projects,setProjects] = useState<Project[]>([]), [trash,setTrash] = useState<any[]>([]), [project,setProject] = useState<Project>(emptyProject());
+  const [activeTab,setActiveTab] = useState<'projects'|'trash'>('projects');
   const [mode,setMode] = useState<'create'|'update'>('create'), [busy,setBusy] = useState(false), [error,setError] = useState(''), [notice,setNotice] = useState('');
   const [originalSlug,setOriginalSlug] = useState('');
   const [loading,setLoading] = useState(true), [question,setQuestion] = useState(''), [messages,setMessages] = useState<ChatMessage[]>([]);
@@ -50,12 +51,12 @@ export function StudioProjects({imageAi=false}:{imageAi?:boolean}) {
   const existing = projects.some(item=>item.slug===project.slug);
   useEffect(()=>{
     let active=true;
-    send().then(data=>{if(!active)return; const rows=Array.isArray(data)?data:[]; setProjects(rows); const raw=localStorage.getItem(draftKey); setRestorable(Boolean(raw)); setLoading(false);}).catch(e=>{if(active){setError(e.message);setLoading(false);}});
+    send().then(data=>{if(!active)return; setProjects(Array.isArray(data.projects)?data.projects:[]); setTrash(Array.isArray(data.trash)?data.trash:[]); const raw=localStorage.getItem(draftKey); setRestorable(Boolean(raw)); setLoading(false);}).catch(e=>{if(active){setError(e.message);setLoading(false);}});
     return()=>{active=false;};
   },[]);
   const update = (patch: Partial<Project>) => setProject(old=>({...old,...patch}));
-  const startNew = () => {setProject(emptyProject());setMode('create');setOriginalSlug('');setMessages([]);setNotice('New project draft ready. Add its facts, links and design, then preview it.');setError('');};
-  const open = (item:Project) => {setProject({...emptyProject(),...item,features:[...item.features],releaseDate:item.releaseDate||'',releaseLabel:item.releaseLabel||'Added to portfolio'});setMode('update');setOriginalSlug(item.slug);setMessages([]);setError('');setNotice(`${item.title} loaded for editing.`);};
+  const startNew = () => {setActiveTab('projects');setProject(emptyProject());setMode('create');setOriginalSlug('');setMessages([]);setNotice('New project draft ready. Add its facts, links and design, then preview it.');setError('');};
+  const open = (item:Project) => {setActiveTab('projects');setProject({...emptyProject(),...item,features:[...item.features],releaseDate:item.releaseDate||'',releaseLabel:item.releaseLabel||'Added to portfolio'});setMode('update');setOriginalSlug(item.slug);setMessages([]);setError('');setNotice(`${item.title} loaded for editing.`);};
   const localSave = () => {localStorage.setItem(draftKey,JSON.stringify({project,mode,originalSlug}));setRestorable(true);setNotice('Editor draft saved on this device. It has not changed the live website.');};
   const localRestore = () => {try{const data=JSON.parse(localStorage.getItem(draftKey)||'{}');if(data.project){setProject({...emptyProject(),...data.project});setMode(data.mode==='update'?'update':'create');setOriginalSlug(data.originalSlug||'');setNotice('Device draft restored.');setError('');}}catch{setError('Saved editor draft could not be opened.');}};
   const askAi = async () => {
@@ -90,22 +91,63 @@ export function StudioProjects({imageAi=false}:{imageAi?:boolean}) {
     finally{setBusy(false);}
   };
   const useGeneratedLogo = async () => {if(!logoPreview)return;setBusy(true);setError('');try{const data=logoPreview.split(',')[1];await uploadLogoData(data);}catch(e){setError((e as Error).message);}finally{setBusy(false);}};
+  const moveToTrash = async () => {
+    if(!project.slug || mode!=='update') return;
+    if(!window.confirm('Move “'+project.title+'” to Trash? It will disappear from the public Projects page, but can be restored later.')) return;
+    setBusy(true);setError('');setNotice('');
+    try {
+      const result=await send({action:'move-to-trash',slug:project.slug});
+      const refreshed=await send();
+      setProjects(Array.isArray(refreshed.projects)?refreshed.projects:[]);
+      setTrash(Array.isArray(refreshed.trash)?refreshed.trash:[]);
+      setProject(emptyProject());setMode('create');setOriginalSlug('');
+      setNotice(result.message||'Project moved to Trash.');setActiveTab('projects');
+    } catch(e) { setError((e as Error).message); }
+    finally { setBusy(false); }
+  };
+  const restoreFromTrash = async (id:string) => {
+    if(busy)return;
+    setBusy(true);setError('');setNotice('');
+    try {
+      const result=await send({action:'restore-from-trash',id});
+      const refreshed=await send();
+      setProjects(Array.isArray(refreshed.projects)?refreshed.projects:[]);
+      setTrash(Array.isArray(refreshed.trash)?refreshed.trash:[]);
+      setNotice(result.message||'Project restored.');
+    } catch(e) { setError((e as Error).message); }
+    finally { setBusy(false); }
+  };
   const publish = async () => {
     setBusy(true);setError('');setNotice('');
     try{
       const saveMode=mode==='create'?'create':'update';
       const data=await send({action:'publish',mode:saveMode,originalSlug,project:{...project,features:project.features.filter(Boolean)}});
-      const refreshed=await send();setProjects(Array.isArray(refreshed)?refreshed:[]);setProject({...emptyProject(),...data.project});setMode('update');setOriginalSlug(data.project.slug);setNotice(data.message||'Website project updated. Vercel is deploying it now.');
+      const refreshed=await send();setProjects(Array.isArray(refreshed.projects)?refreshed.projects:[]);setTrash(Array.isArray(refreshed.trash)?refreshed.trash:[]);setProject({...emptyProject(),...data.project});setMode('update');setOriginalSlug(data.project.slug);setNotice(data.message||'Website project updated. Vercel is deploying it now.');
     }catch(e){setError((e as Error).message);}
     finally{setBusy(false);}
   };
   return <section className="studio-projects">
     <div className="studio-projects-intro"><div><p className="studio-eyebrow">PORTFOLIO CONTROL ROOM</p><h2>Projects, one place.</h2><p>Add ideas, update links and status, or ask AI to shape honest project copy. Preview first, then publish.</p></div><button className="studio-primary" disabled={busy} onClick={startNew}><Plus size={16}/>New project</button></div>
     {error&&<p className="studio-error" role="alert">{error}</p>}{notice&&<p className="studio-success" role="status">{notice}</p>}
-    <div className="studio-projects-grid">
+    <nav className="studio-project-tabs" aria-label="Project management views">
+      <button className={activeTab==='projects'?'active':''} onClick={()=>setActiveTab('projects')}><Briefcase size={15}/> Projects <span>{projects.length}</span></button>
+      <button className={activeTab==='trash'?'active':''} onClick={()=>setActiveTab('trash')}><ShieldCheck size={15}/> Trash <span>{trash.length}</span></button>
+    </nav>
+    {activeTab==='trash' ? <section className="studio-paper studio-project-trash">
+      <div className="studio-projects-list-head"><div><h3>Recently removed projects</h3><p>Restore a project to put it back on the public portfolio.</p></div><span>{trash.length}</span></div>
+      {trash.length ? trash.map(item=><article className="studio-project-trash-row" key={item.id}>
+        <div><strong>{item.project?.title||'Untitled project'}</strong><small>{item.project?.slug} · Removed {item.deletedAt?new Date(item.deletedAt).toLocaleString():''}</small></div>
+        <button disabled={busy} onClick={()=>void restoreFromTrash(item.id)}><Save size={14}/> Restore</button>
+      </article>) : <p className="studio-project-trash-empty">Trash is empty. Removed projects will appear here.</p>}
+    </section> : <div className="studio-projects-grid">
       <aside className="studio-paper studio-projects-list"><div className="studio-projects-list-head"><h3>Website projects</h3><span>{projects.length}</span></div>
         {loading?<p>Loading project settings…</p>:sorted.map(item=><button key={item.slug} className={`studio-project-row ${project.slug===item.slug?'active':''}`} onClick={()=>open(item)} disabled={busy}><strong>{item.title}</strong><span>{statusText[item.status]} · {item.slug}</span></button>)}
         {!loading&&!projects.length&&<p>No projects found.</p>}
+        {mode==='update'&&<div className="studio-project-selected-actions">
+          <p>Selected: <strong>{project.title}</strong></p>
+          <button onClick={()=>open(project)} disabled={busy}><Eye size={14}/> Edit selected project</button>
+          <button className="danger" onClick={()=>void moveToTrash()} disabled={busy}><ShieldCheck size={14}/> Move selected to Trash</button>
+        </div>}
         <button className="studio-project-row studio-project-new" onClick={startNew} disabled={busy}><Plus size={15}/> Add another project</button>
         {restorable&&<button className="studio-project-restore" onClick={localRestore} disabled={busy}>Restore device draft</button>}
       </aside>
@@ -157,6 +199,6 @@ export function StudioProjects({imageAi=false}:{imageAi?:boolean}) {
           <p className="studio-project-preview-note">Template preview updates as you edit. The site’s live cards keep the official layout and project links.</p></aside>
         </div>
       </div>
-    </div>
+    </div>}
   </section>;
 }
