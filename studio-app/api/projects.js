@@ -15,7 +15,7 @@ async function readJson(token, path) {
 }
 async function writeJson(token, path, value, sha, message) {
   return github(token, `/repos/${REPO}/contents/${path}`, { method: 'PUT', body: JSON.stringify({
-    message, content: Buffer.from(JSON.stringify(value, null, 2) + '\\n').toString('base64'), branch: 'main', ...(sha ? { sha } : {}),
+    message, content: Buffer.from(JSON.stringify(value, null, 2) + '\n').toString('base64'), branch: 'main', ...(sha ? { sha } : {}),
   }) });
 }
 
