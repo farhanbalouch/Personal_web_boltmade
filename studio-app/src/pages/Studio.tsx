@@ -4,7 +4,7 @@ import { StudioInstall } from "@/components/StudioInstall";
 import { StudioPromo } from "@/components/StudioPromo";
 import { setupStudioPwa } from "@/lib/studioPwa";
 import { parseStudioResponse } from "@/lib/studio-response";
-import { draftTitle, emptyDraft, forgetDraft, hasDraftContent, listDeviceDrafts, rememberDraft, type CloudDraft, type Draft, type Kind } from "@/lib/studio-drafts";
+import { draftTitle, emptyDraft, forgetDraft, hasDraftContent, listDeviceDrafts, rememberDraft, startFreshDraft, type CloudDraft, type Draft, type Kind } from "@/lib/studio-drafts";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -98,7 +98,7 @@ export function Studio() {
   const [offlineNotes, setOfflineNotes] = useState(() => listDeviceDrafts().filter(note => note.offlineQuickNote));
   const [content, setContent] = useState<Content | null>(null),
     [tab, setTab] = useState(() => { const space = new URLSearchParams(window.location.search).get("space"); return space === "memories" || space === "projects" ? space : "write"; });
-  const [draft, setDraft] = useState(emptyDraft);
+  const [draft, setDraft] = useState(startFreshDraft);
   const history = useRef({ past: [] as string[], future: [] as string[] });
   const [, setHistoryVersion] = useState(0);
   const resetHistory = () => { history.current = { past: [], future: [] }; setHistoryVersion(v => v + 1); };
