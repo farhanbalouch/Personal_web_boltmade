@@ -102,13 +102,13 @@ export function Studio() {
   const history = useRef({ past: [] as Draft[], future: [] as Draft[] });
   const [, setHistoryVersion] = useState(0);
   const resetHistory = () => { history.current = { past: [], future: [] }; setHistoryVersion(v => v + 1); };
-  const changeRaw = (raw: string) => setDraft(current => {
-    if (raw === current.raw) return current;
-    history.current.past = [...history.current.past, current].slice(-100);
+  const changeRaw = (raw: string) => {
+    if (raw === draft.raw) return;
+    history.current.past = [...history.current.past, draft].slice(-100);
     history.current.future = [];
     setHistoryVersion(v => v + 1);
-    return { ...current, raw, dirty: true, updatedAt: new Date().toISOString() };
-  });
+    setDraft({ ...draft, raw, dirty: true, updatedAt: new Date().toISOString() });
+  };
   const undoText = () => {
     const previous = history.current.past.pop();
     if (!previous) return;
@@ -327,13 +327,12 @@ export function Studio() {
       }
       await load();
     });
-  const input = (value: Partial<Draft>) =>
-    setDraft((current) => {
-      history.current.past = [...history.current.past, current].slice(-100);
-      history.current.future = [];
-      setHistoryVersion(v => v + 1);
-      return { ...current, ...value, dirty: true, updatedAt: new Date().toISOString() };
-    });
+  const input = (value: Partial<Draft>) => {
+    history.current.past = [...history.current.past, draft].slice(-100);
+    history.current.future = [];
+    setHistoryVersion(v => v + 1);
+    setDraft({ ...draft, ...value, dirty: true, updatedAt: new Date().toISOString() });
+  };
   if (auth === "loading")
     return (
       <div className="studio studio-loading">
