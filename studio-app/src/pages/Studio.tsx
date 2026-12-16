@@ -4,7 +4,7 @@ import { StudioInstall } from "@/components/StudioInstall";
 import { StudioPromo } from "@/components/StudioPromo";
 import { setupStudioPwa } from "@/lib/studioPwa";
 import { parseStudioResponse } from "@/lib/studio-response";
-import { draftTitle, emptyDraft, forgetDraft, hasDraftContent, listDeviceDrafts, rememberDraft, restoreActiveDraft, type CloudDraft, type Draft, type Kind } from "@/lib/studio-drafts";
+import { draftTitle, emptyDraft, forgetDraft, hasDraftContent, listDeviceDrafts, rememberDraft, type CloudDraft, type Draft, type Kind } from "@/lib/studio-drafts";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -27,6 +27,9 @@ import {
   EyeOff,
   CloudOff,
   Trash2,
+  Undo2,
+  Redo2,
+  ArchiveRestore,
 } from "lucide-react";
 import type { BlogPost } from "@/data/blog";
 import type { StoryChapter } from "@/data/content";
@@ -59,6 +62,7 @@ type Content = {
   stories: BlogPost[];
   chapters: StoryChapter[];
   drafts: CloudDraft[];
+  trash: { name: string }[];
   runs: Run[];
 };
 async function api(body?: object): Promise<any> {
@@ -94,7 +98,31 @@ export function Studio() {
   const [offlineNotes, setOfflineNotes] = useState(() => listDeviceDrafts().filter(note => note.offlineQuickNote));
   const [content, setContent] = useState<Content | null>(null),
     [tab, setTab] = useState(() => { const space = new URLSearchParams(window.location.search).get("space"); return space === "memories" || space === "projects" ? space : "write"; });
-  const [draft, setDraft] = useState(restoreActiveDraft);
+  const [draft, setDraft] = useState(emptyDraft);
+  const history = useRef({ past: [] as string[], future: [] as string[] });
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const resetHistory = () => { history.current = { past: [], future: [] }; setHistoryVersion(v => v + 1); };
+  const changeRaw = (raw: string) => setDraft(current => {
+    if (raw === current.raw) return current;
+    history.current.past = [...history.current.past, current.raw].slice(-100);
+    history.current.future = [];
+    setHistoryVersion(v => v + 1);
+    return { ...current, raw, dirty: true, updatedAt: new Date().toISOString() };
+  });
+  const undoText = () => {
+    const previous = history.current.past.pop();
+    if (previous === undefined) return;
+    history.current.future.unshift(draft.raw);
+    setDraft(current => ({ ...current, raw: previous, dirty: true, updatedAt: new Date().toISOString() }));
+    setHistoryVersion(v => v + 1);
+  };
+  const redoText = () => {
+    const next = history.current.future.shift();
+    if (next === undefined) return;
+    history.current.past.push(draft.raw);
+    setDraft(current => ({ ...current, raw: next, dirty: true, updatedAt: new Date().toISOString() }));
+    setHistoryVersion(v => v + 1);
+  };
   const [deviceSaved, setDeviceSaved] = useState(true);
   const cloudRevision = content?.drafts.find(note => note.name === draft.id + ".json")?.sha;
   const cloudDraft = Boolean(draft.revision || cloudRevision);
@@ -221,6 +249,14 @@ export function Studio() {
       await load();
     });
   }
+  async function restoreBlog(name: string) {
+    if (!window.confirm("Restore this blog to the published library? The website will redeploy with the article restored.")) return;
+    await action(async () => {
+      const result = await api({ action: "restore-blog", name });
+      setMessage(result.message);
+      await load();
+    });
+  }
   function keepDeviceDraft() {
     return !hasDraftContent(draft) || (draft.revision && !draft.dirty) || rememberDraft(draft);
   }
@@ -231,6 +267,7 @@ export function Studio() {
     }
     const t = post.translations.en;
     const raw = `${t.title}\n\n${"body" in t ? t.body.join("\n\n") : t.paragraphs.join("\n\n")}`;
+    resetHistory();
     setDraft({
       id: crypto.randomUUID(),
       kind,
@@ -251,6 +288,7 @@ export function Studio() {
       setError("This device cannot store your changes. Save the current draft to the cloud first.");
       return;
     }
+    resetHistory();
     setDraft(emptyDraft());
     setTab("write");
     setError("");
@@ -266,6 +304,7 @@ export function Studio() {
         if (local && !rememberDraft({ ...local, id: crypto.randomUUID(), revision: undefined, createdAt: undefined }))
           throw new Error("Could not keep your device edits. Open them and save as a new draft first.");
       }
+      resetHistory();
       setDraft(next);
       setTab("write");
       setMessage(device ? "Device changes restored." : "Cloud draft opened.");
@@ -277,6 +316,7 @@ export function Studio() {
       const result = await api({ action: mode, ...note });
       setMessage(result.message);
       if (mode === "publish") {
+        resetHistory();
         forgetDraft(draft.id);
         setDraft(emptyDraft());
         setPromoUrl(null);
@@ -406,6 +446,7 @@ export function Studio() {
           {[
             { id: "write", label: "Writing desk", icon: PenLine },
             { id: "library", label: "Content library", icon: BookOpen },
+            { id: "trash", label: "Trash", icon: ArchiveRestore },
             { id: "drafts", label: "Saved drafts", icon: FileText },
             { id: "biography", label: "My biography", icon: LayoutDashboard },
             { id: "activity", label: "Activity", icon: Radio },
@@ -479,6 +520,7 @@ export function Studio() {
                   ? "Make your next move."
                   : tab === "library"
                     ? "Your words, out there."
+                    : tab === "trash" ? "Recently removed blogs."
                     : tab === "drafts"
                       ? "Ideas in progress."
                       : tab === "biography"
@@ -599,7 +641,15 @@ export function Studio() {
                   value={draft.raw}
                   disabled={working}
                   maxLength={50000}
-                  onChange={(e) => input({ raw: e.target.value })}
+                  onChange={(e) => changeRaw(e.target.value)}
+                  onKeyDown={(e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+                      e.preventDefault();
+                      if (e.shiftKey) redoText(); else undoText();
+                    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+                      e.preventDefault(); redoText();
+                    }
+                  }}
                   placeholder={
                     "Start with a title or just a thought…\n\nAaj main ne apne project par kaam kiya…\n\nEnglish, Roman Urdu, Hinglish or Urdu — write however you think."
                   }
@@ -803,6 +853,13 @@ export function Studio() {
           )}
           {tab === "drafts" && <StudioDrafts cloud={content?.drafts ?? []} labels={labels}
             disabled={working} loadDraft={loadDraft} open={openDraft} />}
+          {tab === "trash" && <div className="studio-content-list">
+            {(content?.trash ?? []).map(item => <article key={item.name}>
+              <div><span className="studio-tag">In Trash</span><h2>{item.name.replace(/\\.json$/, "").replace(/-[0-9]{13}$/, "")}</h2><small>Removed blog · recoverable</small></div>
+              <button type="button" disabled={working} onClick={() => restoreBlog(item.name)}><ArchiveRestore size={16}/> Restore blog</button>
+            </article>)}
+            {!content?.trash?.length && <div className="studio-empty">Trash is empty. Deleted blogs that are moved here can be restored.</div>}
+          </div>}
           {tab === "biography" && (
             <>
               <div className="studio-paper studio-reading">
