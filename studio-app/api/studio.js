@@ -212,87 +212,81 @@ async function saveDraft(token, body) {
 }
 
 
-async function deletePublishedBlog(token, slug) {
-  if (typeof slug !== "string" || !/^[a-z0-9-]{1,100}$/.test(slug))
-    throw fail(400, "Invalid blog address.");
 
-  // Read both source files from the same commit, then publish both changes atomically.
+async function commitWebsiteFiles(token, parentSha, parentTreeSha, files, message) {
+  const entries = await Promise.all(files.map(async file => {
+    if (file.delete) return { path: file.path, mode: "100644", type: "blob", sha: null };
+    const blob = await github(token, repo("/git/blobs"), { method: "POST", body: JSON.stringify({ content: file.content, encoding: "utf-8" }) });
+    return { path: file.path, mode: "100644", type: "blob", sha: blob.sha };
+  }));
+  const tree = await github(token, repo("/git/trees"), { method: "POST", body: JSON.stringify({ base_tree: parentTreeSha, tree: entries }) });
+  const commit = await github(token, repo("/git/commits"), { method: "POST", body: JSON.stringify({ message, tree: tree.sha, parents: [parentSha] }) });
+  try {
+    await github(token, repo("/git/refs/heads/main"), { method: "PATCH", body: JSON.stringify({ sha: commit.sha, force: false }) });
+  } catch (err) {
+    if (err.githubStatus === 409 || err.githubStatus === 422) throw fail(409, "The website changed during this operation. Nothing was changed. Refresh and try again.");
+    throw err;
+  }
+  return commit.sha;
+}
+async function currentWebsiteSnapshot(token) {
   const ref = await github(token, repo("/git/ref/heads/main"));
   const parentSha = ref?.object?.sha;
-  if (!/^[a-f0-9]{40}$/.test(parentSha || ""))
-    throw fail(502, "Could not identify the current website version.");
+  if (!/^[a-f0-9]{40}$/.test(parentSha || "")) throw fail(502, "Could not identify the current website version.");
   const parent = await github(token, repo("/git/commits/" + parentSha));
-  if (!parent?.tree?.sha)
-    throw fail(502, "Could not read the current website files.");
-
+  if (!parent?.tree?.sha) throw fail(502, "Could not read the current website files.");
   const [blogFile, configFile] = await Promise.all([
     github(token, repo("/contents/src/data/blog-posts.json?ref=" + parentSha)),
     github(token, repo("/contents/vercel.json?ref=" + parentSha)),
   ]);
-  const decode = (file) => {
-    if (!file?.content || file.encoding !== "base64")
-      throw fail(502, "The website returned an unreadable content file.");
+  const decode = file => {
+    if (!file?.content || file.encoding !== "base64") throw fail(502, "The website returned an unreadable content file.");
     try { return JSON.parse(Buffer.from(file.content, "base64").toString("utf8")); }
     catch { throw fail(502, "The website content file contains invalid JSON."); }
   };
-  const blogs = decode(blogFile);
-  const config = decode(configFile);
-  if (!Array.isArray(blogs) || !config || typeof config !== "object")
-    throw fail(502, "The website content files have an unexpected format.");
-
-  const matches = blogs.filter((post) => post?.slug === slug);
+  const blogs = decode(blogFile), config = decode(configFile);
+  if (!Array.isArray(blogs) || !config || typeof config !== "object") throw fail(502, "The website content files have an unexpected format.");
+  return { parentSha, parentTreeSha: parent.tree.sha, blogs, config };
+}
+async function deletePublishedBlog(token, slug) {
+  if (typeof slug !== "string" || !/^[a-z0-9-]{1,100}$/.test(slug)) throw fail(400, "Invalid blog address.");
+  const { parentSha, parentTreeSha, blogs, config } = await currentWebsiteSnapshot(token);
+  const matches = blogs.filter(post => post?.slug === slug);
   if (!matches.length) throw fail(404, "This blog post is no longer in the published library. Refresh and check again.");
   if (matches.length !== 1) throw fail(409, "This blog address appears more than once. No content was changed.");
-
   const post = matches[0];
-  const aliases = Array.isArray(post.aliases)
-    ? post.aliases.filter((alias) => typeof alias === "string" && /^[a-z0-9-]{1,100}$/.test(alias))
-    : [];
-  const removedPaths = new Set([slug, ...aliases].map((value) => "/blog/" + value));
-  const normalizePath = (value) => typeof value === "string"
-    ? (value.endsWith("/") ? value.slice(0, -1) : value)
-    : "";
+  const aliases = Array.isArray(post.aliases) ? post.aliases.filter(alias => typeof alias === "string" && /^[a-z0-9-]{1,100}$/.test(alias)) : [];
+  const removedPaths = new Set([slug, ...aliases].map(value => "/blog/" + value));
+  const normalizePath = value => typeof value === "string" ? (value.endsWith("/") ? value.slice(0, -1) : value) : "";
   const redirects = Array.isArray(config.redirects) ? config.redirects : [];
-  config.redirects = redirects.filter((item) =>
-    !removedPaths.has(normalizePath(item?.source)) &&
-    !removedPaths.has(normalizePath(item?.destination))
-  );
-  const nextBlogs = blogs.filter((item) => item?.slug !== slug);
-  const updatedFiles = [
-    { path: "src/data/blog-posts.json", content: JSON.stringify(nextBlogs, null, 2) + "\n" },
+  const removedRedirects = redirects.filter(item => removedPaths.has(normalizePath(item?.source)) || removedPaths.has(normalizePath(item?.destination)));
+  config.redirects = redirects.filter(item => !removedPaths.has(normalizePath(item?.source)) && !removedPaths.has(normalizePath(item?.destination)));
+  const trashName = slug + "-" + Date.now() + ".json";
+  const trashRecord = { version: 1, deletedAt: new Date().toISOString(), post, removedRedirects };
+  const commit = await commitWebsiteFiles(token, parentSha, parentTreeSha, [
+    { path: "src/data/blog-posts.json", content: JSON.stringify(blogs.filter(item => item?.slug !== slug), null, 2) + "\n" },
     { path: "vercel.json", content: JSON.stringify(config, null, 2) + "\n" },
-  ];
-
-  const blobs = await Promise.all(updatedFiles.map(async (file) => {
-    const blob = await github(token, repo("/git/blobs"), {
-      method: "POST",
-      body: JSON.stringify({ content: file.content, encoding: "utf-8" }),
-    });
-    return { path: file.path, mode: "100644", type: "blob", sha: blob.sha };
-  }));
-  const tree = await github(token, repo("/git/trees"), {
-    method: "POST",
-    body: JSON.stringify({ base_tree: parent.tree.sha, tree: blobs }),
-  });
-  const commit = await github(token, repo("/git/commits"), {
-    method: "POST",
-    body: JSON.stringify({
-      message: "Permanently delete blog: " + slug,
-      tree: tree.sha,
-      parents: [parentSha],
-    }),
-  });
-  try {
-    await github(token, repo("/git/refs/heads/main"), {
-      method: "PATCH",
-      body: JSON.stringify({ sha: commit.sha, force: false }),
-    });
-  } catch (err) {
-    if (err.githubStatus === 409 || err.githubStatus === 422)
-      throw fail(409, "The website changed while this deletion was being prepared. Nothing was deleted. Refresh the library and try again.");
-    throw err;
-  }
-  return { slug, title: post.translations?.en?.title || slug, commit: commit.sha };
+    { path: "content/studio-trash/" + trashName, content: JSON.stringify(trashRecord, null, 2) + "\n" }
+  ], "Move blog to Studio Trash: " + slug);
+  return { slug, title: post.translations?.en?.title || slug, name: trashName, commit };
+}
+async function restorePublishedBlog(token, name) {
+  if (typeof name !== "string" || !/^[a-z0-9-]{1,120}-[0-9]{13}\.json$/.test(name)) throw fail(400, "Invalid Trash item.");
+  const { parentSha, parentTreeSha, blogs, config } = await currentWebsiteSnapshot(token);
+  const path = "content/studio-trash/" + name;
+  const file = await github(token, repo("/contents/" + path + "?ref=" + parentSha));
+  const record = draftFromFile(file), post = record?.post;
+  if (!post || typeof post.slug !== "string" || !/^[a-z0-9-]{1,100}$/.test(post.slug)) throw fail(502, "This Trash item is not a valid saved blog.");
+  if (blogs.some(item => item?.slug === post.slug)) throw fail(409, "A blog with this address already exists. No changes were made.");
+  const redirects = Array.isArray(config.redirects) ? config.redirects : [];
+  const restoreRedirects = Array.isArray(record.removedRedirects) ? record.removedRedirects : [];
+  config.redirects = [...redirects, ...restoreRedirects.filter(item => item && typeof item.source === "string" && typeof item.destination === "string" && !redirects.some(existing => existing.source === item.source))];
+  const commit = await commitWebsiteFiles(token, parentSha, parentTreeSha, [
+    { path: "src/data/blog-posts.json", content: JSON.stringify([post, ...blogs], null, 2) + "\n" },
+    { path: "vercel.json", content: JSON.stringify(config, null, 2) + "\n" },
+    { path, delete: true }
+  ], "Restore blog from Studio Trash: " + post.slug);
+  return { slug: post.slug, title: post.translations?.en?.title || post.slug, commit };
 }
 
 export default async function handler(req, res) {
@@ -354,12 +348,13 @@ export default async function handler(req, res) {
     const token = unseal(cookies[COOKIE]);
     if (req.method === "GET") {
       const warnings = [];
-      const [blogs, stories, chapters, drafts, runs, results, liveIds] =
+      const [blogs, stories, chapters, drafts, trash, runs, results, liveIds] =
         await Promise.all([
           read(token, "src/data/blog-posts.json"),
           read(token, "src/data/stories.json", []),
           read(token, "src/data/story-chapters.json"),
           read(token, "content/studio-drafts", []),
+          read(token, "content/studio-trash", []),
           github(token, repo("/actions/runs?per_page=12")).catch((err) => {
             if (err.status === 401) throw err;
             warnings.push(err.message);
@@ -384,6 +379,7 @@ export default async function handler(req, res) {
         drafts: drafts
           .filter((d) => /^[a-f0-9-]{36}\.json$/.test(d.name))
           .map((d) => ({ name: d.name, sha: d.sha })),
+        trash: trash.filter(d => /^[a-z0-9-]{1,120}-[0-9]{13}\.json$/.test(d.name)).map(d => ({ name: d.name })),
         runs: runs.workflow_runs.map((r) => ({
           id: r.id,
           title: r.display_title,
@@ -434,12 +430,11 @@ export default async function handler(req, res) {
     }
     if (body.action === "delete-blog") {
       const deleted = await deletePublishedBlog(token, body.slug);
-      return reply(200, {
-        ok: true,
-        slug: deleted.slug,
-        commit: deleted.commit,
-        message: `"${deleted.title}" has been permanently removed from the website content. Its public page and old URL will disappear when the website deployment finishes.`,
-      });
+      return reply(200, { ok: true, slug: deleted.slug, commit: deleted.commit, message: deleted.title + " was moved to Trash. The public page will disappear after deployment; you can restore it from Trash." });
+    }
+    if (body.action === "restore-blog") {
+      const restored = await restorePublishedBlog(token, body.name);
+      return reply(200, { ok: true, slug: restored.slug, commit: restored.commit, message: restored.title + " was restored. The public page will return after deployment." });
     }
     if (body.action === "save") return reply(202, await saveDraft(token, body));
     if (body.action !== "publish")
