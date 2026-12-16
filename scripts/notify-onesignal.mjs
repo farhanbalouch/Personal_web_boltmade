@@ -4,7 +4,7 @@ function idempotencyKey(id) {
   const h = createHash("sha256").update(id).digest("hex");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
-export async function notify({ title, message, url, id }) {
+export async function notify({ title, message, url, id, image }) {
   if (new URL(url).origin !== SITE)
     throw new Error("Notifications must link to the official website.");
   const appId =
@@ -28,6 +28,7 @@ export async function notify({ title, message, url, id }) {
       contents: { en: message.slice(0, 300) },
       url,
       chrome_web_icon: `${SITE}/favicon.svg`,
+      chrome_web_image: typeof image === 'string' && image.startsWith('/') && !image.startsWith('//') ? `${SITE}${image}` : `${SITE}/favicon.svg`,
       ...(id ? { idempotency_key: idempotencyKey(id) } : {}),
     }),
     signal: AbortSignal.timeout(30000),
