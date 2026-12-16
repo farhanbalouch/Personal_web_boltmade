@@ -99,28 +99,28 @@ export function Studio() {
   const [content, setContent] = useState<Content | null>(null),
     [tab, setTab] = useState(() => { const space = new URLSearchParams(window.location.search).get("space"); return space === "memories" || space === "projects" ? space : "write"; });
   const [draft, setDraft] = useState(startFreshDraft);
-  const history = useRef({ past: [] as string[], future: [] as string[] });
+  const history = useRef({ past: [] as Draft[], future: [] as Draft[] });
   const [, setHistoryVersion] = useState(0);
   const resetHistory = () => { history.current = { past: [], future: [] }; setHistoryVersion(v => v + 1); };
   const changeRaw = (raw: string) => setDraft(current => {
     if (raw === current.raw) return current;
-    history.current.past = [...history.current.past, current.raw].slice(-100);
+    history.current.past = [...history.current.past, current].slice(-100);
     history.current.future = [];
     setHistoryVersion(v => v + 1);
     return { ...current, raw, dirty: true, updatedAt: new Date().toISOString() };
   });
   const undoText = () => {
     const previous = history.current.past.pop();
-    if (previous === undefined) return;
-    history.current.future.unshift(draft.raw);
-    setDraft(current => ({ ...current, raw: previous, dirty: true, updatedAt: new Date().toISOString() }));
+    if (!previous) return;
+    history.current.future.unshift(draft);
+    setDraft({ ...previous, dirty: true, updatedAt: new Date().toISOString() });
     setHistoryVersion(v => v + 1);
   };
   const redoText = () => {
     const next = history.current.future.shift();
-    if (next === undefined) return;
-    history.current.past.push(draft.raw);
-    setDraft(current => ({ ...current, raw: next, dirty: true, updatedAt: new Date().toISOString() }));
+    if (!next) return;
+    history.current.past.push(draft);
+    setDraft({ ...next, dirty: true, updatedAt: new Date().toISOString() });
     setHistoryVersion(v => v + 1);
   };
   const [deviceSaved, setDeviceSaved] = useState(true);
@@ -328,7 +328,12 @@ export function Studio() {
       await load();
     });
   const input = (value: Partial<Draft>) =>
-    setDraft((d) => ({ ...d, ...value, dirty: true, updatedAt: new Date().toISOString() }));
+    setDraft((current) => {
+      history.current.past = [...history.current.past, current].slice(-100);
+      history.current.future = [];
+      setHistoryVersion(v => v + 1);
+      return { ...current, ...value, dirty: true, updatedAt: new Date().toISOString() };
+    });
   if (auth === "loading")
     return (
       <div className="studio studio-loading">
@@ -784,7 +789,7 @@ export function Studio() {
                         disabled={working}
                         onClick={() => deleteBlog(preview)}
                       >
-                        <Trash2 size={16} /> Delete this blog
+                        <Trash2 size={16} /> Move to Trash
                       </button>
                     )}
                   </div>
@@ -831,7 +836,7 @@ export function Studio() {
                             onClick={() => deleteBlog(p)}
                             aria-label={`Permanently delete blog: ${p.translations.en.title}`}
                           >
-                            <Trash2 size={14} /> Delete
+                            <Trash2 size={14} /> Move to Trash
                           </button>
                         )}
                         <a
