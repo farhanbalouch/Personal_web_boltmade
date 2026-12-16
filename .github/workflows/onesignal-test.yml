@@ -1,0 +1,33 @@
+name: OneSignal notification test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  send-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Send test to subscribed users
+        env:
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          NOTIFICATION_ID: onesignal-test-${{ github.run_id }}
+        run: |
+          node --input-type=module -e '
+            import { notify } from "./scripts/notify-onesignal.mjs";
+            const result = await notify({
+              title: "Farhan Balouch — Notification Test",
+              message: "Test notification: checking delivery and the F logo image.",
+              url: "https://farhanbalouch.com/",
+              image: "/favicon.svg",
+              id: process.env.NOTIFICATION_ID
+            });
+            console.log(JSON.stringify(result));
+          '
