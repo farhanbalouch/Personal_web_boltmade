@@ -80,3 +80,10 @@ export function listDeviceDrafts() {
   } catch { /* Saved cloud drafts remain available. */ }
   return drafts;
 }
+
+export function startFreshDraft() {
+  // Preserve an existing device draft (including the legacy key) before opening a blank editor.
+  const previous = restoreActiveDraft();
+  if (hasDraftContent(previous) || previous.revision) rememberDraft(previous);
+  return emptyDraft();
+}
