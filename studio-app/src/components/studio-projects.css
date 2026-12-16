@@ -82,3 +82,28 @@
 @media(max-width:1100px) { .studio-projects-grid { grid-template-columns:1fr; }.studio-projects-list { position:static; max-height:340px; }.studio-projects-edit-layout { grid-template-columns:1fr; } }
 @media(max-width:620px) { .studio-projects .studio-paper { padding:16px; }.studio-projects-intro { align-items:flex-start; flex-direction:column; padding:18px; }.studio-project-fields { grid-template-columns:1fr; }.studio-project-fields .wide { grid-column:auto; }.studio-project-ask { grid-template-columns:1fr; }.studio-project-ask>button { justify-self:end; }.studio-project-form-head { align-items:flex-start; flex-direction:column; } }
 @media(prefers-reduced-motion:reduce) { .studio-project-card-preview,.studio-project-card-preview:hover { animation:none; transition:none; transform:none; } }
+
+
+/* Project manager navigation and safe actions */
+.studio-project-tabs{display:flex;gap:9px;padding:6px;border:1px solid #2e4562;border-radius:14px;background:#0c1728;width:max-content;max-width:100%}
+.studio-project-tabs button{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border:1px solid transparent;border-radius:10px;background:transparent;color:#aebdd1;font-size:12px;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.studio-project-tabs button:hover{transform:translateY(-1px);color:#fff}
+.studio-project-tabs button.active{border-color:#526782;background:linear-gradient(135deg,#273a55,#1a2b42);color:#f5d58e;box-shadow:0 5px 18px #0003}
+.studio-project-tabs button span{display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#0a1525;color:#b8d9d2;font-size:10px}
+.studio-project-selected-actions{display:grid;gap:8px;margin-top:15px;padding:13px;border:1px solid #40516b;border-radius:13px;background:linear-gradient(145deg,#1b2b42,#101b2c);animation:studio-project-enter .24s ease both}
+.studio-project-selected-actions p{margin:0 0 2px;color:#9fb2cb;font-size:10px}
+.studio-project-selected-actions p strong{color:#f1d18e}
+.studio-project-selected-actions button,.studio-project-trash-row button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:8px 11px;border:1px solid #465d79;border-radius:9px;background:#243954;color:#eaf1fb;font-size:11px;transition:filter .2s,transform .2s}
+.studio-project-selected-actions button:hover,.studio-project-trash-row button:hover{filter:brightness(1.2);transform:translateY(-1px)}
+.studio-project-selected-actions button.danger{border-color:#855b58;background:#3a252b;color:#ffc3b7}
+.studio-project-trash{animation:studio-project-enter .3s ease both}
+.studio-project-trash .studio-projects-list-head{align-items:flex-start;margin-bottom:14px}
+.studio-project-trash .studio-projects-list-head p{margin:5px 0 0;color:#9fb2cb;font-size:11px}
+.studio-project-trash-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 4px;border-top:1px solid #30445e}
+.studio-project-trash-row>div{display:grid;gap:5px;min-width:0}
+.studio-project-trash-row strong{color:#eaf0f9;font-size:13px}
+.studio-project-trash-row small{color:#93a9c3;font-size:10px;overflow-wrap:anywhere}
+.studio-project-trash-row button{flex:0 0 auto;border-color:#52776e;background:#193b39;color:#a9eddb}
+.studio-project-trash-empty{padding:28px 12px;text-align:center;color:#9fb2cb;font-size:12px}
+@media(max-width:620px){.studio-project-tabs{width:100%}.studio-project-tabs button{flex:1;justify-content:center;padding:10px 8px}.studio-project-trash-row{align-items:flex-start;flex-direction:column}.studio-project-trash-row button{width:100%}}
+@media(prefers-reduced-motion:reduce){.studio-project-tabs button,.studio-project-selected-actions,.studio-project-trash{animation:none;transition:none;transform:none}}
