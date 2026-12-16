@@ -29,7 +29,7 @@ jobs:
           node --input-type=module -e '
             import {readFileSync,writeFileSync} from "node:fs";
             const posts=JSON.parse(readFileSync("content/last-published.json","utf8"));
-            const notes=posts.map((p,i)=>({...p,id:"blog-"+process.env.GITHUB_RUN_ID+"-"+i,message:"New post: "+p.title}));
+            const notes=posts.map((p,i)=>({...p,id:"blog-"+process.env.GITHUB_RUN_ID+"-"+i,message:"New post: "+p.title,image:p.images?.[0]?.src||"/favicon.svg"}));
             const receipts=JSON.parse(readFileSync("public/publish-receipts.json","utf8"));
             receipts.push(...notes.map(n=>n.id));
             writeFileSync("public/publish-receipts.json",JSON.stringify(receipts.slice(-500),null,2)+"\n");
