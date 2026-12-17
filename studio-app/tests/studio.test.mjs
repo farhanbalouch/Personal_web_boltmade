@@ -416,12 +416,15 @@ test("delete-blog atomically removes one blog and its canonical and alias URLs",
     assert.equal(r.code, 200);
     assert.equal(r.body.slug, "remove-this-post");
     assert.equal(refUpdated, true);
-    assert.deepEqual(treePayload.tree.map(item => item.path).sort(), ["src/data/blog-posts.json", "vercel.json"]);
+    assert.deepEqual(treePayload.tree.map(item => item.path).sort(), ["content/studio-trash/remove-this-post-1797527340167.json", "src/data/blog-posts.json", "vercel.json"]);
     const nextBlogs = blobContents.map(value => JSON.parse(value)).find(Array.isArray);
     assert.deepEqual(nextBlogs.map(post => post.slug), ["keep-this-post"]);
     const nextConfig = blobContents.map(value => JSON.parse(value)).find(value => Array.isArray(value.redirects));
     assert.deepEqual(nextConfig.redirects, [websiteConfig.redirects[2]]);
-    assert.match(r.body.message, /permanently removed/);
+    assert.match(r.body.message, /moved to Trash/);
+    const trashRecord = blobContents.map(value => JSON.parse(value)).find(value => value?.post?.slug === "remove-this-post");
+    assert.ok(trashRecord, "deleted blog and removed redirects should be preserved in Trash");
+    assert.deepEqual(trashRecord.removedRedirects, websiteConfig.redirects.filter(item => item.destination === "/blog/remove-this-post" || item.source === "/blog/remove-this-post" || item.source === "/blog/old-remove-this-post"));
   } finally {
     globalThis.fetch = original;
   }
