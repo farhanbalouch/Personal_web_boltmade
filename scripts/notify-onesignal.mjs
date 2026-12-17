@@ -23,7 +23,7 @@ export async function notify({ title, message, url, id, image }) {
     body: JSON.stringify({
       app_id: appId,
       target_channel: "push",
-      included_segments: ["Subscribed Users"],
+      included_segments: ["Active Subscriptions"],
       headings: { en: title.slice(0, 150) },
       contents: { en: message.slice(0, 300) },
       url,
