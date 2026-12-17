@@ -51,6 +51,8 @@ type StudioResult = {
   title: string;
   url?: string;
   error?: string;
+  notificationStatus?: "accepted" | "no-recipients" | "failed";
+  notificationMessage?: string;
   socialPromo?: SocialPromo;
 };
 type Content = {
@@ -935,6 +937,12 @@ export function Studio() {
                     </span>
                     <h2>{result.title}</h2>
                     {result.error && <p>{result.error}</p>}
+                    {content.liveIds?.includes(result.id) && result.notificationStatus && (
+                      <p className={result.notificationStatus === "failed" ? "studio-error" : ""}>
+                        Notification: {result.notificationStatus === "accepted" ? "accepted by OneSignal" : result.notificationStatus === "no-recipients" ? "no active subscribers" : "failed"}
+                        {result.notificationMessage ? ` · ${result.notificationMessage}` : ""}
+                      </p>
+                    )}
                   </div>
                   {result.status === "failed" ? (
                     <button
