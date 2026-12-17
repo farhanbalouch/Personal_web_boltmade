@@ -1,5 +1,12 @@
 [
   {
+    "id": "5b1c1a5e-93b7-41fe-b3ff-42c1f05ee6e5",
+    "status": "failed",
+    "title": "Hlo yr ye ma check krrha hon ky waqii notification chal rha ha ya ni baaki sab ok h",
+    "error": "Gemini request failed (401). Check API quota and GEMINI_API_KEY.",
+    "createdAt": "2026-12-17T17:40:56.516Z"
+  },
+  {
     "id": "ca9402b8-fce0-469a-9b6a-c1ad14c6e73d",
     "status": "failed",
     "title": "Hlo yr ye ma check krrha hon ky waqii notification chal rha ha ya ni baaki sab ok h",
