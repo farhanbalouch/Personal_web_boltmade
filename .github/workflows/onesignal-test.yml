@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/onesignal-test-trigger.json']
+    paths: ['.github/onesignal-test-trigger*.json']
 permissions:
   contents: read
 jobs:
@@ -19,7 +19,7 @@ jobs:
           node-version: 22
       - name: Send test to subscribed users
         env:
-          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_APP_ID: 724f058f-edba-4c5a-b0dc-17d9a442eda8
           ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
           NOTIFICATION_ID: onesignal-test-${{ github.run_id }}
         run: |
