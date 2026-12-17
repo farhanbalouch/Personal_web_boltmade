@@ -1,9 +1,6 @@
 name: OneSignal notification test
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/onesignal-test-trigger*.json']
 permissions:
   contents: read
 jobs:
