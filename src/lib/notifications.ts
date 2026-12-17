@@ -43,6 +43,18 @@ export async function allowNotifications() {
     if (Notification.permission !== 'granted') throw new Error('Browser notification permission was removed.');
     if (sdk.User.PushSubscription.optedIn && sdk.User.PushSubscription.id) {
       rememberPushState(true);
+      // Show a one-time welcome confirmation only after OneSignal confirms registration.
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        await registration.showNotification("Notifications enabled", {
+          body: "Congratulations! You’ll receive new blogs, stories and project updates from Farhan Balouch.",
+          icon: "/favicon.svg",
+          badge: "/favicon.svg",
+          data: { url: "https://farhanbalouch.com/" },
+        });
+      } catch {
+        // Push registration remains successful even if this browser cannot show a local confirmation.
+      }
       return;
     }
     await new Promise(resolve => setTimeout(resolve, 250));
