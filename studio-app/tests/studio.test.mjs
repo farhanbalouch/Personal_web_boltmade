@@ -416,7 +416,11 @@ test("delete-blog atomically removes one blog and its canonical and alias URLs",
     assert.equal(r.code, 200);
     assert.equal(r.body.slug, "remove-this-post");
     assert.equal(refUpdated, true);
-    assert.deepEqual(treePayload.tree.map(item => item.path).sort(), ["content/studio-trash/remove-this-post-1797527340167.json", "src/data/blog-posts.json", "vercel.json"]);
+    const changedPaths = treePayload.tree.map(item => item.path).sort();
+    assert.deepEqual(changedPaths.filter(path => path !== "src/data/blog-posts.json" && path !== "vercel.json").length, 1);
+    assert.ok(changedPaths.includes("src/data/blog-posts.json"));
+    assert.ok(changedPaths.includes("vercel.json"));
+    assert.match(changedPaths.find(path => path.startsWith("content/studio-trash/")), /^content\/studio-trash\/remove-this-post-\\d{13}\.json$/);
     const nextBlogs = blobContents.map(value => JSON.parse(value)).find(Array.isArray);
     assert.deepEqual(nextBlogs.map(post => post.slug), ["keep-this-post"]);
     const nextConfig = blobContents.map(value => JSON.parse(value)).find(value => Array.isArray(value.redirects));
