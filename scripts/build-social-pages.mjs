@@ -13,19 +13,20 @@ export function socialHtml(shell, page) {
   const tags = [
     ['name','description',page.description], ['property','og:site_name','Farhan Balouch'],
     ['property','og:type',page.article ? 'article' : 'website'], ['property','og:locale','en_US'],
-    ['property','og:title',page.title], ['property','og:description',page.description], ['property','og:url',url],
+    ['property','og:title',page.ogTitle || page.title], ['property','og:description',page.ogDescription || page.description], ['property','og:url',url],
     ['property','og:image',image], ['property','og:image:secure_url',image],
     ['property','og:image:type',cover ? 'image/webp' : 'image/png'],
     ['property','og:image:width',cover?.width || 1200], ['property','og:image:height',cover?.height || 630],
     ['property','og:image:alt',imageAlt], ['name','twitter:card','summary_large_image'],
-    ['name','twitter:title',page.title], ['name','twitter:description',page.description],
+    ['name','twitter:title',page.twitterTitle || page.title], ['name','twitter:description',page.twitterDescription || page.description],
     ['name','twitter:image',image], ['name','twitter:image:alt',imageAlt],
     ...(page.publishedAt ? [['property','article:published_time',page.publishedAt]] : []),
     ...(page.updatedAt ? [['property','article:modified_time',page.updatedAt]] : []),
   ];
   let html = shell.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
     .replace(/<meta\b[^>]*(?:property=["'](?:og:|article:)[^"']*["']|name=["'](?:twitter:[^"']*|description)["'])[^>]*>/gi, '')
-    .replace(/<link\b[^>]*rel=["'](?:canonical|alternate)["'][^>]*>/gi, '');
+    .replace(/<link\\b(?=[^>]*rel=["']canonical["'])[^>]*>/gi, '')
+    .replace(/<link\\b(?=[^>]*rel=["']alternate["'])(?=[^>]*type=["']text\\/markdown["'])[^>]*>/gi, '');
   const markup = `<title>${escape(page.title)}</title>\n` + tags.map(([attr,key,value]) => `<meta ${attr}="${key}" content="${escape(value)}" />`).join('\n') +
     `\n<link rel="canonical" href="${escape(url)}" />\n<link rel="alternate" type="text/markdown" href="${escape(absolute(page.path === '/' ? '/index.md' : page.path + '.md'))}" />`;
   if (page.structuredData) {
@@ -51,7 +52,7 @@ export async function main() {
     readFile('dist/index.html','utf8'),readFile('public/llms.txt','utf8'),
   ]);
   const pages = [
-    {path:'/',title:'Farhan Balouch — Official Website | AI, SEO & Online Business',description:'Farhan Balouch — official website. From Ahmadpur East, Pakistan to AI, SEO and online business. Read his story, explore his projects (Nexus AI, Rawi, Farhan Deals, Hack AI) and meet Rawi, his AI storyteller.'},
+    {path:'/',title:'Farhan Balouch — Official Website | AI, SEO & Online Business',ogTitle:'Farhan Balouch — Official Website',twitterTitle:'Farhan Balouch — Official Website',description:'Farhan Balouch — official website. From Ahmadpur East, Pakistan to AI, SEO and online business. Read his story, explore his projects (Nexus AI, Rawi, Farhan Deals, Hack AI) and meet Rawi, his AI storyteller.',ogDescription:'From Ahmadpur East to the world of AI, SEO and online business. The story and projects of Farhan Balouch.',twitterDescription:'From Ahmadpur East to the world of AI, SEO and online business.'},
     {path:'/about',title:'About Farhan Balouch',description:'Meet Farhan Balouch and explore the ideas, interests and projects behind this personal website.'},
     {path:'/work',title:'Projects — Farhan Balouch',description:'Explore Farhan Deals, SARAS Next, MovieHub and other projects by Farhan Balouch, with official links, introductions and release records.'},
     {path:'/contact',title:'Contact — Farhan Balouch',description:'Get in touch with Farhan Balouch through the contact options on his official website.'},
