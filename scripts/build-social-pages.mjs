@@ -25,8 +25,8 @@ export function socialHtml(shell, page) {
   ];
   let html = shell.replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '')
     .replace(/<meta\b[^>]*(?:property=["'](?:og:|article:)[^"']*["']|name=["'](?:twitter:[^"']*|description)["'])[^>]*>/gi, '')
-    .replace(/<link\\b(?=[^>]*rel=["']canonical["'])[^>]*>/gi, '')
-    .replace(/<link\\b(?=[^>]*rel=["']alternate["'])(?=[^>]*type=["']text\\/markdown["'])[^>]*>/gi, '');
+    .replace(/<link\b(?=[^>]*rel=["']canonical["'])[^>]*>/gi, '')
+    .replace(/<link\b(?=[^>]*rel=["']alternate["'])(?=[^>]*type=["']text\/markdown["'])[^>]*>/gi, '');
   const markup = `<title>${escape(page.title)}</title>\n` + tags.map(([attr,key,value]) => `<meta ${attr}="${key}" content="${escape(value)}" />`).join('\n') +
     `\n<link rel="canonical" href="${escape(url)}" />\n<link rel="alternate" type="text/markdown" href="${escape(absolute(page.path === '/' ? '/index.md' : page.path + '.md'))}" />`;
   if (page.structuredData) {
