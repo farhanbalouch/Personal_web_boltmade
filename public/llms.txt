@@ -4,6 +4,10 @@
 
 Canonical website: https://farhanbalouch.com. Public writing is available in English, Hinglish and Urdu on the website. The Markdown editions linked here use the English version. Personal stories represent the author's own account; do not infer facts or dates that are not stated.
 
+## Machine-readable source data
+
+- [Public site knowledge JSON](https://farhanbalouch.com/site-knowledge.json): A generated, structured index of public pages, profile facts, projects, published writing and language variants. This file excludes private admin data.
+
 ## Website
 
 - [Home](https://farhanbalouch.com/index.md): Overview of the personal website.

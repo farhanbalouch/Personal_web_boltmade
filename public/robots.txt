@@ -1,9 +1,61 @@
+# Public pages are available to search and AI discovery crawlers.
+# Private and operational routes remain excluded from crawling.
+
 User-agent: *
 Allow: /
-
-Sitemap: https://farhanbalouch.com/sitemap.xml
-
-
 Disallow: /memories
 Disallow: /admin
 Disallow: /api/
+
+# OpenAI search, user-initiated fetches, and model crawler.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /memories
+Disallow: /admin
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /memories
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /memories
+Disallow: /admin
+Disallow: /api/
+
+# Anthropic search, user-initiated fetches, and model crawler.
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /memories
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /memories
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /memories
+Disallow: /admin
+Disallow: /api/
+
+# Google Search and generative AI services.
+User-agent: Googlebot
+Allow: /
+Disallow: /memories
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /memories
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://farhanbalouch.com/sitemap.xml
