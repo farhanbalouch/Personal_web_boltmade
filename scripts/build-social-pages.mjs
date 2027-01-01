@@ -51,7 +51,7 @@ export async function main() {
     readFile('dist/index.html','utf8'),readFile('public/llms.txt','utf8'),
   ]);
   const pages = [
-    {path:'/',title:'Farhan Balouch — From Ahmadpur East to AI, SEO & Online Business',description:'The personal site of Farhan Balouch — originally from Ahmadpur East, Pakistan. His story, his work in AI and SEO, and a chatbot named Rawi who tells the tale.'},
+    {path:'/',title:'Farhan Balouch — Official Website | AI, SEO & Online Business',description:'Farhan Balouch — official website. From Ahmadpur East, Pakistan to AI, SEO and online business. Read his story, explore his projects (Nexus AI, Rawi, Farhan Deals, Hack AI) and meet Rawi, his AI storyteller.'},
     {path:'/about',title:'About Farhan Balouch',description:'Meet Farhan Balouch and explore the ideas, interests and projects behind this personal website.'},
     {path:'/work',title:'Projects — Farhan Balouch',description:'Explore Farhan Deals, SARAS Next, MovieHub and other projects by Farhan Balouch, with official links, introductions and release records.'},
     {path:'/contact',title:'Contact — Farhan Balouch',description:'Get in touch with Farhan Balouch through the contact options on his official website.'},
