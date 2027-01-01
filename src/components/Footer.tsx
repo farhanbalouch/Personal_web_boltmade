@@ -1,6 +1,6 @@
 import { Mail, MapPin, Phone, Instagram, Facebook } from 'lucide-react';
 import { useRouter } from '@/router';
-import { SubscribeFooter } from '@/components/SubscribeFooter';   {/* <-- YE LINE NAYI DAALNI HAI */}
+import { SubscribeFooter } from '@/components/SubscribeFooter';
 
 export function Footer() {
   const { navigate } = useRouter();
