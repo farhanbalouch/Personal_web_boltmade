@@ -18,7 +18,7 @@ export const SITE = {
   email: 'Muhammadfarhan138223@gmail.com',
   image: 'https://farhanbalouch.com/Screenshot_20260906-151828_ChatGPT.jpg',
   ogImage: 'https://farhanbalouch.com/file_00000000ca408208a7324bf59d7e0124.png',
-  github: 'https://github.com/muhammadfarhan138223-cmyk',
+  github: 'https://github.com/farhanbalouch',
 };
 
 // Used on the homepage "Three things to know" section.
